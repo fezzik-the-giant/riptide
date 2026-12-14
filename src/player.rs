@@ -205,6 +205,10 @@ impl PlayerWorker {
             .args([
                 "--no-video",
                 "--idle=yes",
+                // The queue advances on `end-file`; a user's `keep-open=yes` would
+                // instead pause on the last entry, stranding playback whenever the
+                // next track's prefetch failed.
+                "--keep-open=no",
                 &format!("--input-ipc-server={SOCKET_PATH}"),
                 "--really-quiet",
                 "--prefetch-playlist=yes",
