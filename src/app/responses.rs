@@ -1046,6 +1046,8 @@ impl App {
                 MediaKey::Next => self.next_track(),
                 MediaKey::Previous => self.prev_track(),
                 MediaKey::PlayPause => self.toggle_pause(),
+                MediaKey::Play => self.mpris_play(),
+                MediaKey::Pause => self.set_paused(true),
             },
         }
     }

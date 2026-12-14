@@ -51,15 +51,23 @@ pub enum MediaKey {
     Next,
     Previous,
     PlayPause,
+    Play,
+    Pause,
 }
 
 /// mpv handles media keys itself by default, so NEXT would advance its own
 /// prefetched playlist without the app noticing. Rebind them to messages the
-/// app turns into its own queue commands.
-const MEDIA_KEY_BINDINGS: [(&str, &str, MediaKey); 3] = [
+/// app turns into its own queue commands. macOS Control Center sends its Play
+/// and Pause buttons as PLAYONLY and PAUSEONLY, not PLAYPAUSE, so those need
+/// binding too or Play on a finished queue would unpause an idle mpv.
+const MEDIA_KEY_BINDINGS: [(&str, &str, MediaKey); 7] = [
     ("NEXT", "riptide-next", MediaKey::Next),
     ("PREV", "riptide-prev", MediaKey::Previous),
     ("PLAYPAUSE", "riptide-playpause", MediaKey::PlayPause),
+    ("PLAY", "riptide-play", MediaKey::Play),
+    ("PLAYONLY", "riptide-play", MediaKey::Play),
+    ("PAUSE", "riptide-pause", MediaKey::Pause),
+    ("PAUSEONLY", "riptide-pause", MediaKey::Pause),
 ];
 
 fn media_key_for_message(message: &str) -> Option<MediaKey> {
