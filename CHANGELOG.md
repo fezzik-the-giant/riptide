@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-15
+
 ### Added
 - Max releases can now play in hi-res, 24-bit at up to 192 kHz (#94). Run `riptide --hires-login` once and sign in through your browser; Tidal then shows a "Page not found" page, and you paste its address back into the terminal. Until now every track played at 16-bit/44.1 kHz whatever your subscription, because Tidal serves hi-res only to its own apps and Riptide's regular sign-in uses a car-system client. The hi-res sign-in uses the official Android app's client, as python-tidal does, so Tidal could restrict it at any time; `riptide --device-login` switches back to the regular sign-in
 

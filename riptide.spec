@@ -6,7 +6,7 @@
 %global debug_package %{nil}
 
 Name:           riptide
-Version:        2.1.0
+Version:        2.2.0
 Release:        1%{?dist}
 Summary:        Terminal UI music player for Tidal
 License:        GPL-3.0-or-later
@@ -55,6 +55,12 @@ cargo test --release --locked
 %{_bindir}/%{name}
 
 %changelog
+* Tue Dec 15 2026 Fezzik the Giant <noreply@github.com> - 2.2.0-1
+- Added: Max releases can now play in hi-res, 24-bit at up to 192 kHz (#94).
+- Fixed: On macOS, the Next and Previous media keys and the Control Center buttons now move Now Playing and the queue along with the audio (#92).
+- Fixed: Cover art now sits snugly in its border on Home and in the artist, album and playlist views, and all four show it at the same size (#90).
+- Fixed: Playback no longer stops dead at the end of a track when the next one couldn't be loaded in advance, for example because the network dropped (#97).
+
 * Thu Nov 05 2026 Fezzik the Giant <noreply@github.com> - 2.1.0-1
 - Added: A Theme row in Shift+S brings colour to the accents and the selection bar (#83).
 - Added: Ten themes that paint the whole window, background included (#84): Catppuccin Latte, Frappé, Macchiato and Mocha, Nord, Gruvbox Dark, Tokyo Night, Dracula, Rosé Pine and Cyberpunk.
