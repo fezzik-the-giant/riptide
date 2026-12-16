@@ -7,10 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [2.2.0] - 2026-12-15
+## [2.2.0] - 2026-12-16
 
 ### Added
 - Max releases can now play in hi-res, 24-bit at up to 192 kHz (#94). Run `riptide --hires-login` once and sign in through your browser; Tidal then shows a "Page not found" page, and you paste its address back into the terminal. Until now every track played at 16-bit/44.1 kHz whatever your subscription, because Tidal serves hi-res only to its own apps and Riptide's regular sign-in uses a car-system client. The hi-res sign-in uses the official Android app's client, as python-tidal does, so Tidal could restrict it at any time; `riptide --device-login` switches back to the regular sign-in
+
+### Changed
+- Releases no longer include an Intel macOS binary (#99). Homebrew has stopped publishing ready-built Intel packages of mpv and chafa, so building one took hours and finally failed, and on an Intel Mac you already had to compile mpv yourself to run it. Intel Mac users can build Riptide from source; the README explains how. `install.sh` now says so on an Intel Mac instead of failing on a missing download, and an older Intel binary will report this release as having no download for it
 
 ### Fixed
 - On macOS, the Next and Previous media keys and the Control Center buttons now move Now Playing and the queue along with the audio (#92). mpv was answering those keys itself and skipping to the track Riptide had already lined up, so the music changed while the title, lyrics and queue stayed on the old track. They now go through Riptide's own next, previous and pause, the same as `n`, `p` and space
