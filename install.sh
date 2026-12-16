@@ -85,11 +85,14 @@ get_binary_name() {
     if [ "$OS" = "linux" ]; then
         BINARY_NAME="riptide-${VERSION}-x86_64-linux-gnu"
     elif [ "$OS" = "darwin" ]; then
+        # Homebrew no longer bottles mpv or chafa for Intel Macs, so no
+        # release ships an Intel binary (#99).
         if [ "$ARCH" = "x86_64" ]; then
-            BINARY_NAME="riptide-${VERSION}-x86_64-apple-darwin"
-        else
-            BINARY_NAME="riptide-${VERSION}-aarch64-apple-darwin"
+            log_error "There is no prebuilt binary for Intel Macs."
+            log_error "Build from source instead: https://github.com/$REPO#build-from-source"
+            exit 1
         fi
+        BINARY_NAME="riptide-${VERSION}-aarch64-apple-darwin"
     fi
 
     log_info "Binary: $BINARY_NAME"

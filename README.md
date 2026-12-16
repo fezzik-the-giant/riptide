@@ -80,7 +80,8 @@ Download and install the latest binary automatically:
 curl -fsSL https://raw.githubusercontent.com/fezzik-the-giant/riptide/master/install.sh | bash
 ```
 
-The script detects your platform (Linux/macOS, x86_64/ARM64) and installs to `/usr/local/bin`.
+The script detects your platform (Linux x86_64 or Apple Silicon macOS) and installs to `/usr/local/bin`. Intel Macs need
+to [build from source](#intel-macs).
 
 To install to a custom directory:
 
@@ -97,11 +98,6 @@ from [GitHub Releases](https://github.com/fezzik-the-giant/riptide/releases):
 # Linux x86_64
 wget https://github.com/fezzik-the-giant/riptide/releases/download/vX.Y.Z/riptide-vX.Y.Z-x86_64-linux-gnu.tar.gz
 tar -xzf riptide-vX.Y.Z-x86_64-linux-gnu.tar.gz
-./riptide
-
-# macOS x86_64
-wget https://github.com/fezzik-the-giant/riptide/releases/download/vX.Y.Z/riptide-vX.Y.Z-x86_64-apple-darwin.tar.gz
-tar -xzf riptide-vX.Y.Z-x86_64-apple-darwin.tar.gz
 ./riptide
 
 # macOS ARM64 (Apple Silicon)
@@ -175,6 +171,13 @@ cargo install --path .
 ```
 
 The `riptide` binary will be placed in `~/.cargo/bin/`. Make sure that directory is on your `PATH`.
+
+#### Intel Macs
+
+Releases ship no Intel macOS binary, so on an Intel Mac this is the way to install Riptide. Homebrew no longer
+publishes ready-built Intel packages of mpv or chafa, so `brew install mpv chafa` compiles both from source, which can
+take well over an hour. Install Rust with [rustup](https://rustup.rs) rather than Homebrew, whose Rust formula has the
+same problem.
 
 #### Contributing
 

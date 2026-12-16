@@ -62,13 +62,11 @@ fn target_binary_triple() -> &'static str {
         "x86_64-linux-gnu"
     } else if cfg!(all(target_os = "linux", target_arch = "aarch64")) {
         "aarch64-linux-gnu"
-    } else if cfg!(all(target_os = "macos", target_arch = "x86_64")) {
-        "x86_64-apple-darwin"
     } else if cfg!(all(target_os = "macos", target_arch = "aarch64")) {
         "aarch64-apple-darwin"
     } else {
-        // Compile-time fallback: updates for this platform will never find a
-        // matching asset and fail gracefully at check time.
+        // No release ships a binary for this platform (Intel macOS since
+        // v2.2.0, #99), so self-update finds no asset and says to rebuild.
         "unknown-unknown-unknown"
     }
 }
@@ -158,7 +156,7 @@ fn release_info_from_json(json: &str) -> Result<ReleaseInfo> {
     }
     let tarball_url = tarball_url.with_context(|| {
         format!(
-            "no asset for platform {} in release {tag}",
+            "release {tag} has no prebuilt binary for {} — rebuild from source",
             target_binary_triple()
         )
     })?;
@@ -506,9 +504,13 @@ pub fn install_method() -> InstallMethod {
 
 /// Query GitHub for the latest release and parse it for this platform.
 pub fn latest_release() -> Result<ReleaseInfo> {
+    release_info_from_json(&latest_release_json()?)
+}
+
+fn latest_release_json() -> Result<String> {
     let client = http_client()?;
     let url = format!("https://api.github.com/repos/{GITHUB_REPO}/releases/latest");
-    let body = client
+    client
         .get(&url)
         .header("Accept", "application/vnd.github+json")
         .send()
@@ -516,8 +518,15 @@ pub fn latest_release() -> Result<ReleaseInfo> {
         .error_for_status()
         .context("GitHub releases returned an error")?
         .text()
-        .context("cannot read release body")?;
-    release_info_from_json(&body)
+        .context("cannot read release body")
+}
+
+fn release_tag_from_json(json: &str) -> Result<String> {
+    let v: serde_json::Value = serde_json::from_str(json).context("invalid release JSON")?;
+    v["tag_name"]
+        .as_str()
+        .map(str::to_string)
+        .context("release JSON has no tag_name")
 }
 
 /// Result of an update attempt, reported to the user.
@@ -848,13 +857,17 @@ pub(crate) fn sending_check(
     }
 }
 
+/// Reads only the tag: a source build on a platform no release ships a binary
+/// for still has to hear that a release is out.
 pub(crate) fn check_for_update() -> Result<Option<String>, String> {
-    let release = latest_release().map_err(|e| {
-        tracing::warn!("update check failed: {e:#}");
-        format!("{e:#}")
-    })?;
-    if version_is_newer(&release.tag, env!("CARGO_PKG_VERSION")) {
-        Ok(Some(release.tag))
+    let tag = latest_release_json()
+        .and_then(|json| release_tag_from_json(&json))
+        .map_err(|e| {
+            tracing::warn!("update check failed: {e:#}");
+            format!("{e:#}")
+        })?;
+    if version_is_newer(&tag, env!("CARGO_PKG_VERSION")) {
+        Ok(Some(tag))
     } else {
         Ok(None)
     }
@@ -1111,8 +1124,8 @@ mod tests {
             [
                 "x86_64-linux-gnu",
                 "aarch64-linux-gnu",
-                "x86_64-apple-darwin",
-                "aarch64-apple-darwin"
+                "aarch64-apple-darwin",
+                "unknown-unknown-unknown"
             ]
             .contains(&triple),
             "unexpected triple: {triple}"
@@ -1137,11 +1150,12 @@ mod tests {
     }
 
     #[test]
-    fn release_info_errors_without_matching_asset() {
+    fn missing_asset_blocks_install_but_not_the_version_check() {
         let json = r#"{"tag_name": "v9.9.9", "assets": [
             {"name": "SHA256SUMS", "browser_download_url": "https://example.com/SHA256SUMS"}
         ]}"#;
         assert!(release_info_from_json(json).is_err());
+        assert_eq!(release_tag_from_json(json).unwrap(), "v9.9.9");
     }
 
     // ── parse_sha256sums ──────────────────────────────────────────────────

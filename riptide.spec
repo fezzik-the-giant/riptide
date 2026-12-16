@@ -55,8 +55,9 @@ cargo test --release --locked
 %{_bindir}/%{name}
 
 %changelog
-* Tue Dec 15 2026 Fezzik the Giant <noreply@github.com> - 2.2.0-1
+* Wed Dec 16 2026 Fezzik the Giant <noreply@github.com> - 2.2.0-1
 - Added: Max releases can now play in hi-res, 24-bit at up to 192 kHz (#94).
+- Changed: Releases no longer include an Intel macOS binary (#99).
 - Fixed: On macOS, the Next and Previous media keys and the Control Center buttons now move Now Playing and the queue along with the audio (#92).
 - Fixed: Cover art now sits snugly in its border on Home and in the artist, album and playlist views, and all four show it at the same size (#90).
 - Fixed: Playback no longer stops dead at the end of a track when the next one couldn't be loaded in advance, for example because the network dropped (#97).
